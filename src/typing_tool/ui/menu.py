@@ -17,8 +17,8 @@ PreviewFn = Callable[[Any], List[Tuple[str, str]]]
 
 class InteractiveSelector:
     """
-    Modern, keyboard-navigable selection menu with optional live filtering
-    and split-pane item preview.
+    A clean, terminal-native keyboard-navigable selection menu with optional
+    live filtering and code preview.
     """
 
     def __init__(
@@ -157,16 +157,19 @@ class InteractiveSelector:
         entries = self._filtered_entries()
         self._clamp_index(len(entries))
 
-        tokens: List[Tuple[str, str]] = [("class:menu.title", f"  {self.title}\n")]
+        tokens: List[Tuple[str, str]] = [("class:sel.title", f" {self.title}"), ("", "\n")]
+        if self.subtitle and self.full_screen:
+            tokens.append(("class:sel.subtitle", f" {self.subtitle}"))
+            tokens.append(("", "\n"))
         if self.filtering or self.filter_text:
-            cursor = "▌" if self.filtering else ""
-            tokens.append(("class:menu.filter", f"  Filter: {self.filter_text}{cursor} \n"))
-        tokens.append(("class:frame.bg", "\n"))
+            cursor = "_" if self.filtering else ""
+            tokens.append(("class:sel.filter", f" Filter: {self.filter_text}{cursor}"))
+            tokens.append(("", "\n"))
+        tokens.append(("", "\n"))
 
         if not entries:
-            tokens.append(("class:menu.item.dim", "   (No matching items)\n"))
+            tokens.append(("class:sel.item.dim", "   (No matching items)\n"))
         else:
-            # Keep long lists comfortably windowed around the active cursor
             max_visible = 16 if self.full_screen else len(entries)
             start = 0
             if len(entries) > max_visible:
@@ -174,21 +177,27 @@ class InteractiveSelector:
             end = min(len(entries), start + max_visible)
 
             if start > 0:
-                tokens.append(("class:menu.item.dim", f"   ↑ {start} more above\n"))
+                tokens.append(("class:sel.item.dim", f"   ↑ {start} more above\n"))
 
             for idx in range(start, end):
                 _, label = entries[idx]
                 if idx == self.index:
-                    tokens.append(("class:menu.selected", f"  ▸ {label} \n"))
+                    # Keep newline outside the selected style so highlight never bleeds
+                    tokens.append(("class:sel.pointer", " › "))
+                    tokens.append(("class:sel.selected", f"{label} "))
+                    tokens.append(("", "\n"))
                 else:
-                    tokens.append(("class:menu.item", f"    {label} \n"))
+                    tokens.append(("class:sel.item", f"   {label}\n"))
 
             if end < len(entries):
-                tokens.append(("class:menu.item.dim", f"   ↓ {len(entries) - end} more below\n"))
+                tokens.append(("class:sel.item.dim", f"   ↓ {len(entries) - end} more below\n"))
 
-        if not self.full_screen:
-            tokens.append(("class:frame.bg", "\n"))
-            tokens.append(("class:menu.item.dim", "  (↑/↓ or j/k navigate · Enter select · Esc exit)"))
+        tokens.append(("", "\n"))
+        hints = ["↑/↓ or j/k to navigate", "Enter to select"]
+        if self.searchable:
+            hints.append("/ to filter")
+        hints.append("Esc to go back")
+        tokens.append(("class:sel.instruction", f" ({', '.join(hints)})"))
         return tokens
 
     def _get_preview_tokens(self) -> List[Tuple[str, str]]:
@@ -196,78 +205,34 @@ class InteractiveSelector:
             return []
         entries = self._filtered_entries()
         if not entries:
-            return [("class:menu.preview.meta", "\n  No item selected.")]
+            return [("class:sel.preview.meta", "\n No item selected.")]
         self._clamp_index(len(entries))
         return self.preview_fn(entries[self.index][0])
-
-    def _get_header_tokens(self) -> List[Tuple[str, str]]:
-        tokens: List[Tuple[str, str]] = [("class:menu.header", " DiscreetType ")]
-        if self.subtitle:
-            tokens.append(("class:menu.subtitle", f"  {self.subtitle} "))
-        return tokens
-
-    def _get_footer_tokens(self) -> List[Tuple[str, str]]:
-        parts = ["↑/↓ or j/k Navigate", "Enter Select"]
-        if self.searchable:
-            parts.append("/ Filter")
-        parts.append("Esc Back")
-        return [("class:menu.instruction", "  " + "  ·  ".join(parts) + " ")]
 
     def run(self):
         if not self.all_items:
             return None
 
-        list_window = Window(
-            content=FormattedTextControl(self.get_tokens),
-            left_margins=[],
-            right_margins=[],
-            style="class:frame.bg" if self.full_screen else "",
-        )
-
-        if self.full_screen:
-            if self.preview_fn:
-                preview_window = Window(
-                    content=FormattedTextControl(self._get_preview_tokens),
-                    wrap_lines=False,
-                    style="class:frame.bg",
-                )
-                body = VSplit(
-                    [
-                        Window(
-                            content=FormattedTextControl(self.get_tokens),
-                            width=Dimension(weight=5, min=36),
-                            style="class:frame.bg",
-                        ),
-                        Window(width=1, char="│", style="class:menu.border"),
-                        Window(width=2, style="class:frame.bg"),
-                        preview_window,
-                    ],
-                    style="class:frame.bg",
-                )
-            else:
-                body = list_window
-
-            layout = Layout(
-                HSplit(
-                    [
-                        Window(
-                            content=FormattedTextControl(self._get_header_tokens),
-                            height=1,
-                            style="class:menu.subtitle",
-                        ),
-                        Window(height=1, style="class:frame.bg"),
-                        body,
-                        Window(
-                            content=FormattedTextControl(self._get_footer_tokens),
-                            height=1,
-                            style="class:menu.instruction",
-                        ),
-                    ],
-                    style="class:frame.bg",
-                )
+        if self.full_screen and self.preview_fn:
+            body = VSplit(
+                [
+                    Window(
+                        content=FormattedTextControl(self.get_tokens),
+                        width=Dimension(weight=5, min=36),
+                    ),
+                    Window(width=1, char="│", style="class:sel.border"),
+                    Window(width=2),
+                    Window(
+                        content=FormattedTextControl(self._get_preview_tokens),
+                        wrap_lines=False,
+                    ),
+                ]
             )
+            layout = Layout(HSplit([body]))
         else:
-            layout = Layout(HSplit([list_window]))
+            layout = Layout(
+                HSplit([Window(content=FormattedTextControl(self.get_tokens), left_margins=[], right_margins=[])])
+            )
 
         app = Application(
             layout=layout,

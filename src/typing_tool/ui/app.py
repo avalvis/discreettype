@@ -318,19 +318,17 @@ class TypingApp:
             style="class:bar.header",
         )
 
-        # Footer keeps plain string `.text` for clean shortcut display & testability
-        footer_parts = ["[F2] Restart"]
+        # Footer keeps plain string `.text` and stays compact so nothing clips at 80 cols
+        footer_parts = []
         if self.allow_refresh:
             footer_parts.append("[F5] Next Snippet")
-        if self.mode == "ide":
-            footer_parts.append("[→] Skip Comment/Closer")
-        footer_parts.extend(["[F12] Boss Key", "[Ctrl+C] Exit"])
-        footer_text = " " + "  |  ".join(footer_parts) + " "
+        footer_parts.extend(["[F2] Restart", "[F12] Boss Key", "[Ctrl+C] Exit"])
+        footer_text = " " + " | ".join(footer_parts) + " "
 
         self.footer = Window(
             content=FormattedTextControl(footer_text),
             height=1,
-            style="class:bar.muted",
+            style="class:bar.footer",
         )
 
         _is_boss = Condition(lambda: self.boss_mode)
@@ -420,7 +418,7 @@ class TypingApp:
             ("class:frame.bg", "  "),
             ("class:progress.filled", "━" * filled),
             ("class:progress.empty", "─" * (bar_width - filled)),
-            ("class:bar.muted", f"  {pct:3d}%"),
+            ("class:progress.pct", f"  {pct:3d}%"),
         ]
 
     def _get_status_fragments(self) -> List[Tuple[str, str]]:

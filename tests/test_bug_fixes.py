@@ -147,8 +147,50 @@ def test_menu_empty_list_and_instruction_token_style():
 
     sel = InteractiveSelector("Test", ["Alpha", "Beta"], full_screen=False, searchable=True)
     tokens = sel.get_tokens()
-    for style, _text in tokens:
+    for style, text in tokens:
         assert "\n" not in style
+        # Selected highlight must never include trailing newline (prevents highlight bleeding)
+        if style == "class:sel.selected":
+            assert "\n" not in text
 
     sel.filter_text = "bet"
     assert sel._filtered_entries() == [("Beta", "Beta")]
+
+
+def test_selector_styles_do_not_collide_with_prompt_toolkit_defaults():
+    from prompt_toolkit.styles import Style, default_ui_style, merge_styles
+    from typing_tool.ui.themes import build_menu_style_dict, get_theme
+
+    raw = build_menu_style_dict(get_theme("dark_plus"))
+    merged = merge_styles([default_ui_style(), Style.from_dict(raw)])
+    for cls_name, definition in raw.items():
+        attrs = merged.get_attrs_for_style_str(f"class:{cls_name}")
+        if "bg:" not in definition:
+            assert not attrs.bgcolor, f"{cls_name} inherited unexpected bgcolor={attrs.bgcolor!r}"
+
+
+def test_untyped_code_preserves_syntax_highlighting():
+    buf = Buffer(document=Document(text="def f():", cursor_position=0), read_only=True)
+    control = BufferControl(buffer=buf)
+    proc = TypingStateProcessor(mistakes={}, auto_completed=set())
+
+    ti = TransformationInput(
+        buffer_control=control,
+        document=buf.document,
+        lineno=0,
+        source_to_display=lambda i: i,
+        fragments=[("class:pygments.keyword", "def")],
+        width=80,
+        height=10,
+    )
+    out = proc.apply_transformation(ti).fragments
+    # Untyped characters after cursor keep their pygments syntax class
+    assert "class:pygments.keyword" in out[1][0]
+    assert "class:pygments.keyword" in out[2][0]
+
+
+def test_footer_fits_80_columns_with_f5_enabled(monkeypatch):
+    app = _make_app(monkeypatch, "x = 1", mode="ide", allow_refresh=True)
+    footer_text = app.footer.content.text
+    assert "[F5] Next Snippet" in footer_text
+    assert len(footer_text) <= 80

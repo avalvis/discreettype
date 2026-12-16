@@ -39,12 +39,13 @@ def extract_clean_snippet_window(
     lines: List[str],
     min_lines: int = 10,
     max_lines: int = 24,
-    max_line_length: int = 110,
+    max_line_length: int = 140,
 ) -> Optional[Tuple[int, str]]:
     """Select a realistic, code-dense window from a source file.
 
-    Rejects license headers, comment-heavy slices, empty blocks, and minified
-    lines that are painful to type in a terminal.
+    Prefers slices without license headers, comment-only blocks, or minified
+    lines, and gracefully falls back to a reasonable non-empty slice if the
+    file has occasional longer lines.
     """
     if len(lines) < min_lines:
         return None
@@ -52,29 +53,30 @@ def extract_clean_snippet_window(
     window = min(random.randint(min(14, len(lines)), min(max_lines, len(lines))), len(lines))
     max_start = max(0, len(lines) - window)
 
-    # Sample up to 12 candidate starting offsets; prefer non-header regions first
-    candidates: List[int] = []
-    for _ in range(12):
-        candidates.append(random.randint(0, max_start))
+    candidates = [random.randint(0, max_start) for _ in range(14)]
+    fallback: Optional[Tuple[int, str]] = None
 
     for start_line in candidates:
         slice_lines = lines[start_line : start_line + window]
-        # Skip minified or overly wide lines
-        if any(len(line.expandtabs(4)) > max_line_length for line in slice_lines):
+        # Hard-reject truly minified files (e.g. single 400+ char lines)
+        if any(len(line.expandtabs(4)) > 240 for line in slice_lines):
             continue
         code_lines = [line for line in slice_lines if not _is_comment_or_blank(line)]
-        if len(code_lines) < max(5, len(slice_lines) // 2):
+        if len(code_lines) < max(4, len(slice_lines) // 3):
             continue
         normalized = normalize_snippet_code("\n".join(slice_lines))
-        if len(normalized) < 80:
+        if len(normalized) < 60:
             continue
-        # Reject blocks that look like license/copyright notices
         lower_sample = normalized.lower()
         if "apache license" in lower_sample or "mit license" in lower_sample or "all rights reserved" in lower_sample:
             continue
-        return (start_line, normalized)
 
-    return None
+        if all(len(line.expandtabs(4)) <= max_line_length for line in slice_lines):
+            return (start_line, normalized)
+        if fallback is None:
+            fallback = (start_line, normalized)
+
+    return fallback
 
 
 class GitHubClient:

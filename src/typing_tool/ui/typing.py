@@ -6,9 +6,9 @@ from .themes import DEFAULT_THEME_KEY, build_typing_style_dict, get_theme
 class TypingStateProcessor(Processor):
     """
     Styles the typing buffer based on live user progress:
-    - Typed characters illuminate in crisp syntax colors.
-    - Untyped characters remain calmly muted.
-    - Mistakes at or before the cursor render immediately in high-contrast red.
+    - Untyped code keeps full IDE syntax highlighting for effortless readability.
+    - Typed characters shift cleanly to crisp bold white to mark progress.
+    - Mistakes at or before the cursor highlight immediately in red.
     - Auto-completed IDE closers/skips display a subtle completed tint.
     """
 
@@ -48,13 +48,14 @@ class TypingStateProcessor(Processor):
                         combined_style = "class:typing.cursor.incorrect"
                         display_char = self._visible_mistake_char(self.mistakes[current_abs_pos])
                     else:
-                        combined_style = "class:typing.cursor"
+                        combined_style = f"{style} class:typing.cursor".strip()
                         display_char = char
                 elif current_abs_pos in self.auto_completed:
                     combined_style = "class:typing.auto"
                     display_char = char
                 else:
-                    combined_style = "class:typing.untyped"
+                    # Preserve full Pygments syntax highlighting on untyped code
+                    combined_style = f"{style} class:typing.untyped".strip()
                     display_char = char
 
                 new_fragments.append((combined_style, display_char))

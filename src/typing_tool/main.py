@@ -55,24 +55,24 @@ def _make_snippet_preview(snippet_bests: Dict[str, float]):
         code = getattr(snippet, "code", "")
         sid = getattr(snippet, "id", "")
 
-        diff_style = f"class:menu.badge.{diff}" if diff in {"easy", "medium", "hard"} else "class:menu.preview.meta"
+        diff_style = f"class:sel.badge.{diff}" if diff in {"easy", "medium", "hard"} else "class:sel.preview.meta"
         tokens: List[Tuple[str, str]] = [
-            ("class:menu.preview.title", f"{title}\n"),
-            ("class:menu.preview.meta", f"{lang}  ·  "),
+            ("class:sel.preview.title", f"{title}\n"),
+            ("class:sel.preview.meta", f"{lang}  ·  "),
             (diff_style, f"{diff.upper()}"),
         ]
         if sid in snippet_bests:
-            tokens.append(("class:menu.preview.meta", f"  ·  PB: {snippet_bests[sid]:.1f} WPM"))
-        tokens.append(("class:menu.preview.meta", f"  ·  {len(code)} chars\n\n"))
+            tokens.append(("class:sel.preview.meta", f"  ·  PB: {snippet_bests[sid]:.1f} WPM"))
+        tokens.append(("class:sel.preview.meta", f"  ·  {len(code)} chars\n\n"))
 
         lines = code.splitlines()
         max_lines = 16
         for idx, line in enumerate(lines[:max_lines], start=1):
             clipped = line if len(line) <= 72 else line[:69] + "..."
-            tokens.append(("class:menu.item.dim", f"{idx:>2}  "))
-            tokens.append(("class:menu.preview.code", f"{clipped}\n"))
+            tokens.append(("class:sel.item.dim", f"{idx:>2}  "))
+            tokens.append(("class:sel.preview.code", f"{clipped}\n"))
         if len(lines) > max_lines:
-            tokens.append(("class:menu.item.dim", f"    ... (+{len(lines) - max_lines} more lines)\n"))
+            tokens.append(("class:sel.item.dim", f"    ... (+{len(lines) - max_lines} more lines)\n"))
         return tokens
 
     return _preview
@@ -564,7 +564,7 @@ def main() -> None:
                 app = TypingApp(
                     selected_snippet,
                     mode=mode_choice,
-                    allow_refresh=False,
+                    allow_refresh=True,
                     theme_key=config.theme,
                     challenge=challenge.kind,
                     pace_target_wpm=challenge.pace_target_wpm,
@@ -572,23 +572,30 @@ def main() -> None:
                 )
                 result = app.run()
             else:
-                # Keep standard 3-arg call shape clean & compatible
+                # Allow F5 snippet switching in both GitHub Explorer and local categories
                 app = TypingApp(
                     selected_snippet,
                     mode=mode_choice,
-                    allow_refresh=bool(github_language),
+                    allow_refresh=True,
                 )
                 result = app.run()
 
-            if result == "refresh_snippet" and github_language:
-                with Live(
-                    Spinner("dots", text=f" Fetching another {github_language} snippet from GitHub..."),
-                    console=console,
-                    transient=True,
-                ):
-                    refreshed = snippet_manager.fetch_random_github_snippet(github_language)
-                if refreshed:
-                    selected_snippet = refreshed
+            if result == "refresh_snippet":
+                if github_language:
+                    with Live(
+                        Spinner("dots", text=f" Fetching another {github_language} snippet from GitHub..."),
+                        console=console,
+                        transient=True,
+                    ):
+                        refreshed = snippet_manager.fetch_random_github_snippet(github_language)
+                        if refreshed and getattr(refreshed, "id", None) == getattr(selected_snippet, "id", None):
+                            refreshed = snippet_manager.fetch_random_github_snippet(github_language) or refreshed
+                    if refreshed:
+                        selected_snippet = refreshed
+                else:
+                    nxt = snippet_manager.get_next_snippet(selected_snippet)
+                    if nxt:
+                        selected_snippet = nxt
                 continue
 
             if result:

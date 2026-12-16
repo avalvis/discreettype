@@ -122,7 +122,7 @@ def test_github_snippet_window_filter_rejects_comments_and_minified():
     comment_only = ["# comment line"] * 20
     assert extract_clean_snippet_window(comment_only) is None
 
-    minified = ["const x = " + "a" * 150 + ";"] * 15
+    minified = ["const x = " + "a" * 260 + ";"] * 15
     assert extract_clean_snippet_window(minified) is None
 
     good = [
@@ -153,7 +153,7 @@ def test_config_roundtrip_themes_and_sparkline(tmp_path: Path):
 
     for theme in list_themes():
         assert "typing.cursor.incorrect" in build_typing_style_dict(theme)
-        assert "menu.selected" in build_menu_style_dict(theme)
+        assert "sel.selected" in build_menu_style_dict(theme)
 
     spark = render_sparkline([30.0, 45.0, 60.0, 50.0, 75.0])
     assert len(spark) == 5
