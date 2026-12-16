@@ -1,5 +1,5 @@
-from pydantic import BaseModel, field_validator
-from typing import List, Optional
+from pydantic import BaseModel, Field, field_validator
+from typing import Dict, List, Optional
 
 # Number of spaces used to expand a tab when normalizing snippet code.
 # Tabs are normalized because prompt_toolkit's BufferControl renders raw
@@ -40,7 +40,7 @@ class Snippet(BaseModel):
     title: str
     code: str
     difficulty: str  # easy, medium, hard
-    tags: List[str] = []
+    tags: List[str] = Field(default_factory=list)
 
     @field_validator("code", mode="before")
     @classmethod
@@ -48,6 +48,7 @@ class Snippet(BaseModel):
         if not isinstance(value, str):
             return value  # let pydantic surface the type error
         return normalize_snippet_code(value)
+
 
 class SessionResult(BaseModel):
     snippet_id: str
@@ -58,3 +59,8 @@ class SessionResult(BaseModel):
     corrected_errors: int
     completion_time: float
     language: str
+    mode: str = "standard"
+    challenge: Optional[str] = None
+    max_streak: int = 0
+    error_categories: Dict[str, int] = Field(default_factory=dict)
+    missed_chars: Dict[str, int] = Field(default_factory=dict)

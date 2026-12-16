@@ -8,7 +8,7 @@ class _HistoryStub:
     def save_result(self, result):
         return None
 
-    def get_stats(self):
+    def get_stats(self, current_language=None):
         return None
 
 

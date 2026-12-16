@@ -1,7 +1,7 @@
 [project]
 name = "typing-tool"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Discreet, terminal-native code typing practice application for Windows Terminal and PowerShell"
 readme = "README.md"
 authors = [
     { name = "Antonis Valvis", email = "abn2226@yahoo.gr" }
@@ -14,6 +14,9 @@ dependencies = [
     "rich>=15.0.0",
     "requests>=2.32.3",
 ]
+
+[project.scripts]
+typing-tool = "typing_tool.main:main"
 
 [build-system]
 requires = ["uv_build>=0.11.13,<0.12.0"]

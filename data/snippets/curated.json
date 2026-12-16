@@ -5,7 +5,7 @@
         "title": "Hello World",
         "code": "def main():\n    print(\"Hello, World!\")\n\nif __name__ == \"__main__\":\n    main()",
         "difficulty": "easy",
-        "tags": ["basics", "algorithms"]
+        "tags": ["basics", "python"]
     },
     {
         "id": "py-list-comp",
@@ -16,25 +16,73 @@
         "tags": ["basics", "comprehension", "python"]
     },
     {
+        "id": "py-dict-merge",
+        "language": "python",
+        "title": "Dict Comprehension & Grouping",
+        "code": "from collections import defaultdict\n\ndef group_by_domain(emails: list[str]) -> dict[str, list[str]]:\n    grouped: dict[str, list[str]] = defaultdict(list)\n    for email in emails:\n        user, domain = email.split(\"@\", 1)\n        grouped[domain.lower()].append(user)\n    return dict(grouped)",
+        "difficulty": "easy",
+        "tags": ["collections", "typing", "python"]
+    },
+    {
         "id": "py-decorator",
         "language": "python",
-        "title": "Simple Decorator",
+        "title": "Retry Decorator",
         "code": "import functools\n\ndef debug(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f\"Calling {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper",
         "difficulty": "medium",
-        "tags": ["decorators", "advanced"]
+        "tags": ["decorators", "python"]
     },
     {
         "id": "py-dataclass",
         "language": "python",
-        "title": "Data Class Definition",
+        "title": "Data Class Config",
         "code": "from dataclasses import dataclass\nfrom typing import Optional\n\n@dataclass\nclass Config:\n    host: str = \"localhost\"\n    port: int = 8080\n    api_key: Optional[str] = None\n\ndef load_config() -> Config:\n    return Config(port=9000)",
         "difficulty": "medium",
-        "tags": ["basics", "python"]
+        "tags": ["dataclass", "typing", "python"]
+    },
+    {
+        "id": "py-context-manager",
+        "language": "python",
+        "title": "Timed Context Manager",
+        "code": "from contextlib import contextmanager\nimport time\n\n@contextmanager\ndef measure(label: str):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        elapsed = (time.perf_counter() - start) * 1000\n        print(f\"[{label}] {elapsed:.2f}ms\")",
+        "difficulty": "medium",
+        "tags": ["contextmanager", "python"]
+    },
+    {
+        "id": "py-async-gather",
+        "language": "python",
+        "title": "Async Semaphore Fetch",
+        "code": "import asyncio\n\nasync def fetch_all(urls: list[str], limit: int = 5) -> list[str]:\n    sem = asyncio.Semaphore(limit)\n\n    async def _fetch(url: str) -> str:\n        async with sem:\n            await asyncio.sleep(0.1)\n            return f\"ok:{url}\"\n\n    return await asyncio.gather(*(_fetch(u) for u in urls))",
+        "difficulty": "hard",
+        "tags": ["async", "concurrency", "python"]
+    },
+    {
+        "id": "py-lru-binary-search",
+        "language": "python",
+        "title": "Binary Search Helper",
+        "code": "def binary_search(items: list[int], target: int) -> int:\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+        "difficulty": "medium",
+        "tags": ["algorithms", "python"]
+    },
+    {
+        "id": "py-pathlib-scan",
+        "language": "python",
+        "title": "Pathlib Log Scanner",
+        "code": "from pathlib import Path\n\ndef find_errors(log_dir: Path) -> list[str]:\n    matches: list[str] = []\n    for path in sorted(log_dir.glob(\"*.log\")):\n        for line in path.read_text(encoding=\"utf-8\").splitlines():\n            if \"ERROR\" in line:\n                matches.append(f\"{path.name}: {line.strip()}\")\n    return matches",
+        "difficulty": "medium",
+        "tags": ["io", "pathlib", "python"]
+    },
+    {
+        "id": "py-pydantic-model",
+        "language": "python",
+        "title": "Pydantic Validator",
+        "code": "from pydantic import BaseModel, Field, field_validator\n\nclass WebhookEvent(BaseModel):\n    event_id: str = Field(min_length=8)\n    payload: dict[str, object]\n    retries: int = Field(default=0, ge=0, le=5)\n\n    @field_validator(\"event_id\")\n    @classmethod\n    def strip_id(cls, value: str) -> str:\n        return value.strip()",
+        "difficulty": "hard",
+        "tags": ["pydantic", "validation", "python"]
     },
     {
         "id": "js-async-fetch",
         "language": "javascript",
-        "title": "Async Fetch",
+        "title": "Async Fetch Wrapper",
         "code": "async function fetchData(url) {\n    try {\n        const response = await fetch(url);\n        const data = await response.json();\n        return data;\n    } catch (error) {\n        console.error(\"Fetch error:\", error);\n    }\n}",
         "difficulty": "medium",
         "tags": ["async", "web", "javascript"]
@@ -42,18 +90,34 @@
     {
         "id": "js-arrow-functions",
         "language": "javascript",
-        "title": "Array Map & Filter",
+        "title": "Array Map & Reduce",
         "code": "const items = [{ id: 1, price: 10 }, { id: 2, price: 20 }];\nconst taxRate = 0.05;\n\nconst totalWithTax = items\n    .filter(item => item.price > 0)\n    .map(item => item.price * (1 + taxRate))\n    .reduce((acc, val) => acc + val, 0);\n\nconsole.log(`Total: ${totalWithTax.toFixed(2)}`);",
         "difficulty": "medium",
-        "tags": ["basics", "javascript"]
+        "tags": ["arrays", "javascript"]
+    },
+    {
+        "id": "js-debounce",
+        "language": "javascript",
+        "title": "Debounce Utility",
+        "code": "export function debounce(fn, delayMs = 250) {\n    let timerId = null;\n    return (...args) => {\n        if (timerId !== null) {\n            clearTimeout(timerId);\n        }\n        timerId = setTimeout(() => fn(...args), delayMs);\n    };\n}",
+        "difficulty": "easy",
+        "tags": ["utilities", "closures", "javascript"]
+    },
+    {
+        "id": "js-promise-allsettled",
+        "language": "javascript",
+        "title": "Batch Promise Settled",
+        "code": "async function loadEndpoints(urls) {\n    const settled = await Promise.allSettled(\n        urls.map(url => fetch(url).then(res => res.json()))\n    );\n    return settled\n        .filter(item => item.status === \"fulfilled\")\n        .map(item => item.value);\n}",
+        "difficulty": "medium",
+        "tags": ["async", "promises", "javascript"]
     },
     {
         "id": "ts-interface",
         "language": "typescript",
-        "title": "User Interface",
+        "title": "User Interface & Factory",
         "code": "interface User {\n    id: number;\n    username: string;\n    email: string;\n}\n\nconst getUser = (id: number): User => {\n    return { id, username: \"dev\", email: \"dev@example.com\" };\n};",
-        "difficulty": "medium",
-        "tags": ["types", "frontend", "web"]
+        "difficulty": "easy",
+        "tags": ["types", "typescript"]
     },
     {
         "id": "ts-generics",
@@ -61,7 +125,31 @@
         "title": "Generic Repository",
         "code": "interface Entity { id: string; }\n\nclass Repository<T extends Entity> {\n    private items: T[] = [];\n\n    add(item: T): void {\n        this.items.push(item);\n    }\n\n    findById(id: string): T | undefined {\n        return this.items.find(item => item.id === id);\n    }\n}",
         "difficulty": "hard",
-        "tags": ["types", "advanced", "typescript"]
+        "tags": ["types", "generics", "typescript"]
+    },
+    {
+        "id": "ts-discriminated-union",
+        "language": "typescript",
+        "title": "Discriminated Result Type",
+        "code": "type ApiResult<T> =\n    | { ok: true; data: T }\n    | { ok: false; status: number; message: string };\n\nfunction unwrap<T>(res: ApiResult<T>, fallback: T): T {\n    if (res.ok) {\n        return res.data;\n    }\n    console.warn(`HTTP ${res.status}: ${res.message}`);\n    return fallback;\n}",
+        "difficulty": "medium",
+        "tags": ["types", "unions", "typescript"]
+    },
+    {
+        "id": "ts-utility-types",
+        "language": "typescript",
+        "title": "Partial Config Merger",
+        "code": "interface ServiceOptions {\n    timeoutMs: number;\n    retries: number;\n    headers: Record<string, string>;\n}\n\nconst DEFAULTS: Readonly<ServiceOptions> = {\n    timeoutMs: 5000,\n    retries: 2,\n    headers: { \"Accept\": \"application/json\" },\n};\n\nexport function createOptions(overrides: Partial<ServiceOptions>): ServiceOptions {\n    return { ...DEFAULTS, ...overrides };\n}",
+        "difficulty": "medium",
+        "tags": ["types", "config", "typescript"]
+    },
+    {
+        "id": "ts-lru-cache",
+        "language": "typescript",
+        "title": "Typed Map Cache",
+        "code": "export class TtlCache<K, V> {\n    private store = new Map<K, { value: V; expiresAt: number }>();\n\n    set(key: K, value: V, ttlMs: number): void {\n        this.store.set(key, { value, expiresAt: Date.now() + ttlMs });\n    }\n\n    get(key: K): V | undefined {\n        const entry = this.store.get(key);\n        if (!entry || Date.now() > entry.expiresAt) {\n            this.store.delete(key);\n            return undefined;\n        }\n        return entry.value;\n    }\n}",
+        "difficulty": "hard",
+        "tags": ["classes", "generics", "typescript"]
     },
     {
         "id": "rust-enum",
@@ -74,10 +162,66 @@
     {
         "id": "rust-error-handling",
         "language": "rust",
-        "title": "Result Error Handling",
+        "title": "Result Error Propagation",
         "code": "use std::fs::File;\nuse std::io::{self, Read};\n\nfn read_username_from_file() -> Result<String, io::Error> {\n    let mut f = File::open(\"hello.txt\")?;\n    let mut s = String::new();\n    f.read_to_string(&mut s)?;\n    Ok(s)\n}",
         "difficulty": "medium",
         "tags": ["rust", "error-handling"]
+    },
+    {
+        "id": "rust-iterators",
+        "language": "rust",
+        "title": "Iterator Pipeline",
+        "code": "fn active_scores(entries: &[(&str, Option<i32>)]) -> Vec<(String, i32)> {\n    entries\n        .iter()\n        .filter_map(|(name, score)| score.map(|s| (name.to_uppercase(), s)))\n        .filter(|(_, score)| *score >= 50)\n        .collect()\n}",
+        "difficulty": "medium",
+        "tags": ["rust", "iterators"]
+    },
+    {
+        "id": "rust-trait-impl",
+        "language": "rust",
+        "title": "Trait & Generic Struct",
+        "code": "trait Summarizable {\n    fn summary(&self) -> String;\n}\n\nstruct Metric {\n    name: String,\n    value: f64,\n}\n\nimpl Summarizable for Metric {\n    fn summary(&self) -> String {\n        format!(\"{}: {:.2}\", self.name, self.value)\n    }\n}",
+        "difficulty": "easy",
+        "tags": ["rust", "traits"]
+    },
+    {
+        "id": "rust-hashmap-counts",
+        "language": "rust",
+        "title": "HashMap Frequency Counter",
+        "code": "use std::collections::HashMap;\n\nfn word_counts(text: &str) -> HashMap<String, usize> {\n    let mut counts = HashMap::new();\n    for word in text.split_whitespace() {\n        let key = word.to_lowercase();\n        *counts.entry(key).or_insert(0) += 1;\n    }\n    counts\n}",
+        "difficulty": "medium",
+        "tags": ["rust", "collections"]
+    },
+    {
+        "id": "go-routine",
+        "language": "go",
+        "title": "Goroutine Channel Sum",
+        "code": "package main\n\nimport \"fmt\"\n\nfunc sum(s []int, c chan int) {\n    sum := 0\n    for _, v := range s {\n        sum += v\n    }\n    c <- sum\n}\n\nfunc main() {\n    s := []int{7, 2, 8, -9, 4, 0}\n    c := make(chan int)\n    go sum(s[:len(s)/2], c)\n    go sum(s[len(s)/2:], c)\n    x, y := <-c, <-c\n    fmt.Println(x, y, x+y)\n}",
+        "difficulty": "hard",
+        "tags": ["go", "concurrency"]
+    },
+    {
+        "id": "go-http-server",
+        "language": "go",
+        "title": "Basic HTTP Server",
+        "code": "package main\n\nimport (\n    \"fmt\"\n    \"net/http\"\n)\n\nfunc handler(w http.ResponseWriter, r *http.Request) {\n    fmt.Fprintf(w, \"Hi there, I love %s!\", r.URL.Path[1:])\n}\n\nfunc main() {\n    http.HandleFunc(\"/\", handler)\n    http.ListenAndServe(\":8080\", nil)\n}",
+        "difficulty": "medium",
+        "tags": ["go", "http"]
+    },
+    {
+        "id": "go-context-timeout",
+        "language": "go",
+        "title": "Context Timeout Select",
+        "code": "func fetchWithTimeout(ctx context.Context, ch <-chan string) (string, error) {\n    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n    defer cancel()\n\n    select {\n    case val := <-ch:\n        return val, nil\n    case <-ctx.Done():\n        return \"\", fmt.Errorf(\"request timed out: %w\", ctx.Err())\n    }\n}",
+        "difficulty": "medium",
+        "tags": ["go", "concurrency", "context"]
+    },
+    {
+        "id": "go-json-struct",
+        "language": "go",
+        "title": "JSON Struct Tags",
+        "code": "type ServiceStatus struct {\n    Name    string `json:\"name\"`\n    Healthy bool   `json:\"healthy\"`\n    Latency int64  `json:\"latency_ms\"`\n}\n\nfunc encodeStatus(s ServiceStatus) ([]byte, error) {\n    return json.MarshalIndent(s, \"\", \"  \")\n}",
+        "difficulty": "easy",
+        "tags": ["go", "json"]
     },
     {
         "id": "cpp-template",
@@ -90,33 +234,33 @@
     {
         "id": "cpp-smart-pointers",
         "language": "cpp",
-        "title": "Unique Pointer",
+        "title": "Unique Pointer RAII",
         "code": "#include <memory>\n#include <iostream>\n\nstruct Resource {\n    Resource() { std::cout << \"Acquired\\n\"; }\n    ~Resource() { std::cout << \"Released\\n\"; }\n};\n\nint main() {\n    std::unique_ptr<Resource> res = std::make_unique<Resource>();\n    return 0;\n}",
         "difficulty": "hard",
-        "tags": ["cpp", "modern"]
+        "tags": ["cpp", "memory"]
     },
     {
-        "id": "go-routine",
-        "language": "go",
-        "title": "Goroutine Channel",
-        "code": "package main\n\nimport \"fmt\"\n\nfunc sum(s []int, c chan int) {\n    sum := 0\n    for _, v := range s {\n        sum += v\n    }\n    c <- sum\n}\n\nfunc main() {\n    s := []int{7, 2, 8, -9, 4, 0}\n    c := make(chan int)\n    go sum(s[:len(s)/2], c)\n    go sum(s[len(s)/2:], c)\n    x, y := <-c, <-c\n    fmt.Println(x, y, x+y)\n}",
-        "difficulty": "hard",
-        "tags": ["go", "concurrency"]
-    },
-    {
-        "id": "go-http-server",
-        "language": "go",
-        "title": "Basic HTTP Server",
-        "code": "package main\n\nimport (\n    \"fmt\"\n    \"net/http\"\n)\n\nfunc handler(w http.ResponseWriter, r *http.Request) {\n    fmt.Fprintf(w, \"Hi there, I love %s!\", r.URL.Path[1:])\n}\n\nfunc main() {\n    http.HandleFunc(\"/\", handler)\n    http.ListenAndServe(\":8080\", nil)\n}",
+        "id": "cpp-optional-lambda",
+        "language": "cpp",
+        "title": "Optional & Find If",
+        "code": "#include <algorithm>\n#include <optional>\n#include <vector>\n\nstd::optional<int> first_even(const std::vector<int>& nums) {\n    auto it = std::find_if(nums.begin(), nums.end(), [](int n) {\n        return n % 2 == 0;\n    });\n    if (it == nums.end()) {\n        return std::nullopt;\n    }\n    return *it;\n}",
         "difficulty": "medium",
-        "tags": ["go", "web"]
+        "tags": ["cpp", "stl"]
+    },
+    {
+        "id": "cpp-unordered-map",
+        "language": "cpp",
+        "title": "Structured Bindings Loop",
+        "code": "#include <iostream>\n#include <string>\n#include <unordered_map>\n\nvoid print_counts(const std::unordered_map<std::string, int>& counts) {\n    for (const auto& [key, value] : counts) {\n        if (value > 0) {\n            std::cout << key << \": \" << value << \"\\n\";\n        }\n    }\n}",
+        "difficulty": "easy",
+        "tags": ["cpp", "containers"]
     },
     {
         "id": "sql-select",
         "language": "sql",
-        "title": "Basic Join",
+        "title": "Basic Inner Join",
         "code": "SELECT u.name, o.order_date\nFROM users u\nJOIN orders o ON u.id = o.user_id\nWHERE o.status = 'shipped'\nORDER BY o.order_date DESC;",
-        "difficulty": "medium",
+        "difficulty": "easy",
         "tags": ["sql", "database"]
     },
     {
@@ -126,6 +270,38 @@
         "code": "SELECT category, AVG(price) as avg_price, COUNT(*) as count\nFROM products\nGROUP BY category\nHAVING COUNT(*) > 5\nORDER BY avg_price DESC;",
         "difficulty": "medium",
         "tags": ["sql", "database"]
+    },
+    {
+        "id": "sql-cte-window",
+        "language": "sql",
+        "title": "CTE & Row Number Window",
+        "code": "WITH ranked_orders AS (\n    SELECT\n        user_id,\n        total_amount,\n        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC) AS rn\n    FROM orders\n)\nSELECT user_id, total_amount\nFROM ranked_orders\nWHERE rn = 1;",
+        "difficulty": "hard",
+        "tags": ["sql", "window-functions"]
+    },
+    {
+        "id": "sql-upsert",
+        "language": "sql",
+        "title": "PostgreSQL Upsert",
+        "code": "INSERT INTO feature_flags (flag_key, enabled, updated_at)\nVALUES ('dark_mode', TRUE, NOW())\nON CONFLICT (flag_key)\nDO UPDATE SET\n    enabled = EXCLUDED.enabled,\n    updated_at = NOW();",
+        "difficulty": "medium",
+        "tags": ["sql", "postgres"]
+    },
+    {
+        "id": "sql-case-pivot",
+        "language": "sql",
+        "title": "Conditional Aggregation",
+        "code": "SELECT\n    service_name,\n    COUNT(*) FILTER (WHERE status_code < 400) AS ok_count,\n    COUNT(*) FILTER (WHERE status_code >= 500) AS err_count,\n    ROUND(AVG(duration_ms), 2) AS avg_ms\nFROM http_logs\nGROUP BY service_name;",
+        "difficulty": "hard",
+        "tags": ["sql", "analytics"]
+    },
+    {
+        "id": "sql-running-total",
+        "language": "sql",
+        "title": "Daily Revenue Running Total",
+        "code": "SELECT\n    order_day,\n    daily_total,\n    SUM(daily_total) OVER (ORDER BY order_day ROWS UNBOUNDED PRECEDING) AS cumulative_total\nFROM daily_revenue\nWHERE order_day >= CURRENT_DATE - INTERVAL '30 days';",
+        "difficulty": "medium",
+        "tags": ["sql", "window-functions"]
     },
     {
         "id": "bash-check",
@@ -142,5 +318,77 @@
         "code": "#!/bin/bash\n\nfor file in *.txt; do\n    if [ -e \"$file\" ]; then\n        echo \"Processing $file...\"\n        mv \"$file\" \"${file%.txt}.bak\"\n    fi\ndone",
         "difficulty": "medium",
         "tags": ["bash", "system"]
+    },
+    {
+        "id": "bash-strict-healthcheck",
+        "language": "bash",
+        "title": "Strict Mode Healthcheck",
+        "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nURL=\"${1:-http://localhost:8080/health}\"\nSTATUS=$(curl -s -o /dev/null -w \"%{http_code}\" \"$URL\")\n\nif [[ \"$STATUS\" -ne 200 ]]; then\n    echo \"Unhealthy status: $STATUS\" >&2\n    exit 1\nfi\necho \"Service OK ($STATUS)\"",
+        "difficulty": "medium",
+        "tags": ["bash", "devops", "cli"]
+    },
+    {
+        "id": "bash-getopts",
+        "language": "bash",
+        "title": "CLI Argument Parsing",
+        "code": "ENV=\"dev\"\nDRY_RUN=false\n\nwhile getopts \"e:n\" opt; do\n    case \"$opt\" in\n        e) ENV=\"$OPTARG\" ;;\n        n) DRY_RUN=true ;;\n        *) exit 1 ;;\n    esac\ndone\necho \"Deploying env=$ENV dry_run=$DRY_RUN\"",
+        "difficulty": "hard",
+        "tags": ["bash", "cli"]
+    },
+    {
+        "id": "bash-log-pipeline",
+        "language": "bash",
+        "title": "Log Triage Pipeline",
+        "code": "grep -E \"ERROR|WARN\" /var/log/app.log \\\n    | awk '{print $1, $4}' \\\n    | sort \\\n    | uniq -c \\\n    | sort -nr \\\n    | head -n 10",
+        "difficulty": "medium",
+        "tags": ["bash", "pipes", "devops"]
+    },
+    {
+        "id": "drill-brackets",
+        "language": "python",
+        "title": "Drill: Nested Brackets & Slices",
+        "code": "matrix = [[1, 2], [3, 4], [5, 6]]\nlookup = {\"a\": (0, 1), \"b\": [2, 3], \"c\": {4, 5}}\nresult = [(k, v[0]) for k, v in lookup.items() if isinstance(v, (list, tuple))]\nflat = [cell for row in matrix[0:2] for cell in row]",
+        "difficulty": "medium",
+        "tags": ["drill", "brackets", "punctuation"]
+    },
+    {
+        "id": "drill-operators",
+        "language": "typescript",
+        "title": "Drill: Arrows & Nullish Operators",
+        "code": "const clamp = (n: number, min = 0, max = 100): number =>\n    n < min ? min : n > max ? max : n;\n\nconst port = Number(process.env.PORT ?? \"8080\");\nconst ready = port >= 1024 && port !== 3000 || false;\nconst ratio = (port + 16) * 2 / 4 - 1;",
+        "difficulty": "medium",
+        "tags": ["drill", "operators", "punctuation"]
+    },
+    {
+        "id": "drill-quotes-templates",
+        "language": "javascript",
+        "title": "Drill: Quotes, Escapes & Templates",
+        "code": "const single = 'key=\"value\"';\nconst escaped = \"path\\\\to\\\\'config'.json\";\nconst url = `https://api.example.com/v1/items?tag=${encodeURIComponent(tag)}&limit=${limit}`;\nconst header = `Authorization: Bearer \"${token}\"`;",
+        "difficulty": "hard",
+        "tags": ["drill", "quotes", "operators"]
+    },
+    {
+        "id": "drill-colons-semicolons",
+        "language": "rust",
+        "title": "Drill: Double Colons & Semicolons",
+        "code": "use std::collections::{BTreeMap, HashSet};\n\nlet mut seen: HashSet<u32> = HashSet::new();\nlet mut index: BTreeMap<&str, usize> = BTreeMap::new();\nseen.insert(42);\nindex.insert(\"alpha\", 1);\nassert_eq!(index.get(\"alpha\"), Some(&1));",
+        "difficulty": "hard",
+        "tags": ["drill", "punctuation", "brackets"]
+    },
+    {
+        "id": "drill-numbers-symbols",
+        "language": "python",
+        "title": "Drill: Number Row & Shifted Symbols",
+        "code": "CODES = {200: \"OK\", 201: \"CREATED\", 404: \"NOT_FOUND\", 503: \"UNAVAILABLE\"}\nLIMITS = (10, 25, 50, 100, 250, 500, 1000)\nRATIO = (0.75 * 100) - (12 % 5) + (2 ** 8)\nTAG = f\"v{3}.{14}.{0}-rc{1}#build_{9081}\"",
+        "difficulty": "medium",
+        "tags": ["drill", "numbers", "operators"]
+    },
+    {
+        "id": "drill-shell-pipes",
+        "language": "bash",
+        "title": "Drill: Pipes, Redirects & Flags",
+        "code": "curl -fsSL \"https://api.example.com/v2/status?fmt=json\" \\\n    | jq -r '.services[] | \"\\(.name): \\(.state)\"' \\\n    | grep -v \"^debug:\" \\\n    | tee /tmp/status_report.txt 2>&1",
+        "difficulty": "hard",
+        "tags": ["drill", "quotes", "operators"]
     }
 ]

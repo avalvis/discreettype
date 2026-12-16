@@ -1,161 +1,119 @@
-# DiscreetType 😶‍🌫️⌨️
+# DiscreetType
 
-A professional, minimal terminal-based typing practice app for Windows Terminal and PowerShell.
+A clean, modern, terminal-native code-typing practice tool built for Windows Terminal and PowerShell.
 
-DiscreetType brings a Monkeytype-inspired typing experience into the terminal while keeping the whole vibe clean, subdued, and work-safe.
-
-> Built for developers who want to practice on real code without opening a flashy browser typing site.
+DiscreetType combines a crisp, Monkeytype-inspired typing rhythm with an understated developer-tool aesthetic so you can practice real code comfortably on any workstation monitor.
 
 <img width="1233" height="656" alt="discreettype" src="https://github.com/user-attachments/assets/99e6f771-13cc-4dfb-a04f-1b4ad9f5a989" />
 
-## ✨ Why DiscreetType?
+---
 
-Most typing apps feel playful, noisy, or generic. DiscreetType is designed to feel like a tool you would actually keep and use — fast, focused, keyboard-first, and polished enough to blend naturally into a professional setup.
+## Key Features
 
-### At a glance
+### Virtual Syntax Overlay Engine
+- **Dimmed-to-vivid syntax highlighting**: untyped code stays calmly muted and illuminates in crisp syntax colors as you type.
+- **Immediate mistake feedback**: mistyped characters highlight directly on the active cursor position (including visible markers for space, tab, and newline errors).
+- **Live telemetry bar**: real-time WPM, accuracy, elapsed time, keystroke streak, pace delta, and a thin progress bar.
 
-- 😌 **Clean and discreet** — looks at home in Windows Terminal / PowerShell
-- ⚡ **Fast and keyboard-first** — no mouse-heavy flow, no browser friction
-- 💻 **Code-oriented practice** — train on syntax-highlighted snippets instead of generic text
-- 🧠 **Smart IDE-style helpers** — optional assistive behavior for a more natural coding rhythm
-- 📊 **Session stats** — track WPM, accuracy, and progress over time
-- 🕶️ **Boss key included** — instantly switch to a harmless professional-looking screen with `F12`
+### Dual Interaction Modes
+- **IDE Mode**: smart auto-pairing for brackets and quotes (skipping false positives on comparison operators like `<` and closing quotes), automatic newline indentation assist, optional whitespace skip, and line comment skip (`→` / `←`).
+- **Standard Mode**: strict character-by-character typing accuracy.
 
-## 🚀 Key Features
+### Curated Snippets & Symbol Drills
+- **49 curated snippets** across **Python, TypeScript, JavaScript, Rust, Go, C++, SQL, and Bash**, plus dedicated **Symbol & Pattern Drills** targeting brackets, operators (`=>`, `->`, `::`, `??`), quotes/templates, number row, and shell pipes.
+- **Live searchable menus** (`/` to filter) with a **split-pane code preview** and per-snippet **Personal Best WPM**.
 
-### 🪄 Virtual Overlay Engine
-A high-performance interaction model that lets you type directly over syntax-highlighted code with near-zero visual lag.
+### Practice Challenges
+- **Timed Sprint (60s / 120s)**: chain snippets back-to-back until the timer expires.
+- **Zero-Error Precision**: strict run that resets cleanly on any mistake until completed flawlessly.
+- **Pace Target**: live `+ / - WPM` delta against your historical average or a custom target pace.
+- **Weak-Spot Drill**: automatically ranks and selects snippets heavy in the symbol categories you miss most.
 
-### 🎯 Dual Interaction Modes
-Choose the style of practice that fits your mood:
+### Improvement Analysis & Analytics Dashboard
+- Classifies every mistake into actionable coding categories (Brackets, Quotes, Colons/Punctuation, Operators, Indentation, Numbers, Shift/Case, Identifiers).
+- Post-session summary shows `[NEW BEST]` indicators, top missed keys, coaching focus, daily goal progress, and consecutive-day streak.
+- Built-in **Analytics & History** dashboard with a Unicode WPM sparkline, per-language breakdown, and all-time weak-spot report.
 
-- **Standard Mode** — strict character-by-character accuracy
-- **IDE Mode** — modern editor-style conveniences like:
-  - auto-pairing for brackets and quotes
-  - indentation assist
-  - smoother code-oriented practice flow
+### GitHub Explorer
+- Fetches live production snippets across **Python, TypeScript, JavaScript, Rust, Go, C++, SQL, and Bash**, automatically filtering out license headers, comment-only blocks, and minified lines, with local offline caching.
 
-### 🎨 IDE-Inspired Themes
-Professional, high-contrast syntax highlighting designed for dark terminal backgrounds and long sessions.
+### Themes & Discreet Boss Mode
+- 5 selectable dark themes persisted in `~/.typing_tool/config.json`: **Dark+ Crisp**, **Tokyo Night**, **Nord Slate**, **One Dark Pro**, and **Stealth Monochrome**.
+- Press **`F12`** at any time to switch to a realistic, language-matched build/test log disguise — automatically **pausing your WPM timer** until you resume.
 
-### 🌍 GitHub Explorer
-Fetch truly random production code from top-starred GitHub repositories for nearly endless variety.
+---
 
-### 🗂️ Intelligent Caching
-Automatically cache snippets locally so repeat sessions stay smooth and offline practice stays possible.
-
-### 🕶️ Discreet Mode
-Press `F12` at any time to mask the app as a build log or system utility screen.
-
-### 📈 Performance Analytics
-Get session summaries with WPM, accuracy, and historical trend tracking.
-
-## 🛠️ Quick Start
+## Quick Start
 
 ### Windows
 
-A smart launcher is included in the project root:
+Double-click or run the included launcher:
 
 ```bat
 run.bat
 ```
 
-Or simply **double-click `run.bat`**.
+### Manual Setup
 
-The launcher automatically:
-
-1. Verifies that `uv` is installed
-2. Synchronizes dependencies and environment
-3. Launches the application correctly
-
-## 📦 Manual Setup
-
-### Requirements
-
-- Windows
-- Windows Terminal or PowerShell
-- Python 3.12+
-- [`uv`](https://github.com/astral-sh/uv)
-
-### Install and run manually
+Requirements: Windows Terminal / PowerShell, Python 3.14+, and [`uv`](https://github.com/astral-sh/uv).
 
 ```bash
 uv sync
 uv run python -m typing_tool.main
 ```
 
-## ⌨️ Usage
+---
 
-Once launched, everything is designed to stay fast and keyboard-driven.
+## Key Bindings
 
-### Key Bindings
+| Context | Key | Action |
+| :--- | :--- | :--- |
+| **Menus** | `↑ / ↓` or `j / k` | Navigate items |
+| **Menus** | `/` | Filter snippets live |
+| **Menus** | `Enter` / `Esc` | Confirm selection / Go back |
+| **Typing** | `Tab` | Advance through indentation or auto-completed closers |
+| **Typing** | `→` / `←` | In IDE mode: skip auto-completed closers or line comments / undo skip |
+| **Typing** | `Backspace` | Clear mistake or step back |
+| **Typing** | `F2` | Instant restart current snippet |
+| **Typing** | `F5` | Fetch another live snippet (GitHub Explorer) |
+| **Typing** | `F12` | Toggle Boss Mode build log (pauses timer) |
+| **Typing** | `Ctrl+C` | Exit current session or menu |
 
-- `↑ / ↓` — Navigate menus
-- `Enter` — Confirm selection / move to the next line
-- `Esc` — Go back one menu level
-- `Tab` — Progress through indentation blocks
-- `Right Arrow` — In IDE mode, move past auto-completed closers or skip the current line comment
-- `Left Arrow` — In IDE mode, undo the most recent comment skip
-- `Backspace` — Correct mistakes
-- `F5` — In GitHub Explorer sessions, fetch another live snippet in the same language/mode
-- `F12` — Toggle Discreet Mode
-- `Ctrl+C` — Gracefully exit the current session or menu
+---
 
-## 🧩 What makes it different?
-
-DiscreetType is not trying to be just another generic typing test.
-
-It is built around a very specific idea: a typing practice tool that feels modern and satisfying, but still looks subtle and professional enough to use comfortably in real-world work environments. That is the niche. [cite:1][cite:3]
-
-## 🏗️ Architecture
-
-- `src/typing_tool/main.py` — Main dashboard and multi-session loop
-- `src/typing_tool/ui/typing.py` — Core virtual overlay rendering engine and theme logic
-- `src/typing_tool/ui/app.py` — TUI interaction logic and IDE-assist behavior
-- `src/typing_tool/ui/menu.py` — Keyboard-navigable menu system
-- `src/typing_tool/storage/github_api.py` — Dynamic GitHub search and content fetching
-- `src/typing_tool/storage/snippets.py` — Snippet management, sourcing, and categorization
-
-## 📂 Project Structure
+## Architecture
 
 ```text
 typing-tool/
-├── data/snippets/      # Local curated snippet datasets
-├── src/typing_tool/    # Core application package
-├── tests/              # Unit tests for session and metrics
-├── pyproject.toml      # Dependency and project configuration
-└── run.bat             # Smart Windows launcher
+├── data/snippets/curated.json          # 49 curated snippets & symbol drills
+├── src/typing_tool/
+│   ├── main.py                         # App entrypoint, session & challenge orchestration
+│   ├── config.py                       # Persistent user settings (~/.typing_tool/config.json)
+│   ├── core/
+│   │   ├── session.py                  # Metrics engine, pause/resume timer, streak & error tracking
+│   │   └── analysis.py                 # Error categorization, weak-spot ranking & formatting
+│   ├── storage/
+│   │   ├── models.py                   # Pydantic models & snippet normalization
+│   │   ├── snippets.py                 # Category filtering, weak-spot selection & loading
+│   │   ├── history.py                  # History persistence, streaks, trends & language stats
+│   │   └── github_api.py               # GitHub search, quality window filtering & cache
+│   └── ui/
+│       ├── themes.py                   # Dark developer palettes (prompt_toolkit + Rich)
+│       ├── typing.py                   # Virtual overlay processor (dimmed-to-vivid + live errors)
+│       ├── app.py                      # Full-screen typing TUI, IDE assists, telemetry & Boss Mode
+│       ├── menu.py                     # Searchable split-pane interactive menu
+│       └── dashboard.py                # Post-session summary, sparklines & analytics view
+├── tests/                              # Unit & regression tests
+├── pyproject.toml
+└── run.bat
 ```
 
-## 🖥️ Optional: Create a Clean Desktop Shortcut
+## Running Tests
 
-For a nicer day-to-day launch flow:
+```bash
+$env:PYTHONPATH='src'; pytest
+```
 
-1. **Right-click** `run.bat`
-2. Select **Send to > Desktop (create shortcut)**
-3. **Right-click** the new shortcut and open **Properties**
-4. Under the **Shortcut** tab, click **Change Icon...**
-5. Choose a neutral system icon from `shell32.dll` or `imageres.dll`, or use a custom `.ico`
-
-A terminal or code-themed icon usually fits the aesthetic best.
-
-## 🛣️ Roadmap
-
-Ideas for future versions:
-
-- More snippet sources and language filters
-- Better progress history and trend views
-- Theme customization
-- Packaged standalone release
-- Local streaks and achievement tracking
-- Linux support
-
-## 🤝 Contributing
-
-Suggestions, bug reports, and improvements are welcome.
-
-If something feels awkward, slow, visually off, or just not polished enough, open an issue.
-
-## 📄 License
+## License
 
 Antonis Valvis
